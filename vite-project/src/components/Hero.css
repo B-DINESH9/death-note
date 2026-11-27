@@ -39,6 +39,9 @@ body {
   object-fit: cover;
   display: block;
   opacity: 0.92;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
 }
 
 /* ─── Atmospheric overlays ─────────────────────────── */

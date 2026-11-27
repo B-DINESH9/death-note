@@ -186,8 +186,8 @@ function BookModel({ progressRef }) {
     const t = getTargets(p)
     const g = groupRef.current
 
-    // Frame-rate independent exponential smoothing for consistent motion across 60Hz–144Hz
-    const lf = 1 - Math.exp(-9 * Math.min(delta, 0.05))
+    // Frame-rate independent exponential smoothing for responsive, lag-free motion
+    const lf = 1 - Math.exp(-14 * Math.min(delta, 0.05))
 
     g.position.x = THREE.MathUtils.lerp(g.position.x, t.x,    lf)
     g.position.y = THREE.MathUtils.lerp(g.position.y, t.y,    lf)
@@ -267,12 +267,11 @@ export default function BookScene() {
         dpr={[1, 1.5]}
         camera={{ position: [0, 0, 5], fov: 45 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-        shadows
         onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
       >
         <Lights />
         <BookModel progressRef={progressRef} />
-        <Environment preset="night" />
+        <Environment preset="night" resolution={64} frames={1} />
       </Canvas>
 
       <div style={styles.vignette} />

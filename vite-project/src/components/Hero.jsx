@@ -78,9 +78,10 @@ const Hero = () => {
     let scrubTrigger = null
     let targetTime = 0
     let initialized = false
+    const lastBeats = NARRATIVE_BEATS.map(() => ({ opacity: -1, y: -1 }))
 
     const syncVideoTime = () => {
-      if (!video.seeking && Math.abs(video.currentTime - targetTime) > 0.01) {
+      if (!video.seeking && Math.abs(video.currentTime - targetTime) > 0.008) {
         video.currentTime = targetTime
       }
     }
@@ -97,7 +98,7 @@ const Hero = () => {
           start: 'top top',
           end: `+=${window.innerHeight * 8}`,
           pin: true,
-          scrub: 0.8,
+          scrub: true,
           onUpdate: (self) => {
             targetTime = self.progress * duration
             syncVideoTime()
@@ -129,8 +130,13 @@ const Hero = () => {
                 }
               }
 
-              el.style.opacity = opacity
-              el.style.transform = `translateY(${y}px)`
+              const prev = lastBeats[i]
+              if (prev.opacity !== opacity || prev.y !== y) {
+                prev.opacity = opacity
+                prev.y = y
+                el.style.opacity = opacity
+                el.style.transform = `translate3d(0, ${y}px, 0)`
+              }
             })
           },
         },

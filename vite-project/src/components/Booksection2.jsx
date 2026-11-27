@@ -55,7 +55,7 @@ const BookSection2 = () => {
         headingRef.current,
         { opacity: 0, y: 40 },
         {
-          opacity: 1, y: 0, duration: 1.2, ease: 'power3.out',
+          opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', force3D: true,
           scrollTrigger: { trigger: headingRef.current, start: 'top 80%' },
         }
       ).scrollTrigger
@@ -68,7 +68,7 @@ const BookSection2 = () => {
           el,
           { opacity: 0, y: 50, x: i % 2 === 0 ? 20 : -20 },
           {
-            opacity: 1, y: 0, x: 0, duration: 1, ease: 'power3.out',
+            opacity: 1, y: 0, x: 0, duration: 1, ease: 'power3.out', force3D: true,
             scrollTrigger: { trigger: el, start: 'top 82%' },
           }
         ).scrollTrigger
