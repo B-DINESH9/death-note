@@ -179,16 +179,15 @@ function BookModel({ progressRef }) {
     }
   }, [scene])
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     if (!groupRef.current) return
 
     const p = progressRef.current
     const t = getTargets(p)
     const g = groupRef.current
 
-    // Use a tighter lerp factor so the book tracks the scroll closely
-    // but still feels physically weighted.
-    const lf = 0.12
+    // Frame-rate independent exponential smoothing for consistent motion across 60Hz–144Hz
+    const lf = 1 - Math.exp(-9 * Math.min(delta, 0.05))
 
     g.position.x = THREE.MathUtils.lerp(g.position.x, t.x,    lf)
     g.position.y = THREE.MathUtils.lerp(g.position.y, t.y,    lf)
@@ -245,9 +244,9 @@ export default function BookScene() {
     // innerHeight*8, which fully consumes a #book-scroll-root ScrollTrigger's
     // range (it reports a stuck progress=1). This native calc stays accurate.
     const onScroll = () => {
-      const scrolled = window.scrollY - root.offsetTop
-      const total    = root.offsetHeight - window.innerHeight
-      if (total > 0) progressRef.current = clamp(scrolled / total, 0, 1)
+      const rect = root.getBoundingClientRect()
+      const total = rect.height - window.innerHeight
+      if (total > 0) progressRef.current = clamp(-rect.top / total, 0, 1)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
@@ -265,8 +264,9 @@ export default function BookScene() {
     <div style={styles.stickyLayer}>
       <Canvas
         style={styles.canvas}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 0, 5], fov: 45 }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         shadows
         onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
       >

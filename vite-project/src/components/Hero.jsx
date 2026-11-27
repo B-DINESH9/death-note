@@ -75,9 +75,21 @@ const Hero = () => {
     const section = sectionRef.current
     if (!video || !section) return
 
+    let scrubTrigger = null
+    let targetTime = 0
+    let initialized = false
+
+    const syncVideoTime = () => {
+      if (!video.seeking && Math.abs(video.currentTime - targetTime) > 0.01) {
+        video.currentTime = targetTime
+      }
+    }
+
     const initScrub = () => {
+      if (initialized) return
       const duration = video.duration
       if (!duration || isNaN(duration)) return
+      initialized = true
 
       const scrubTl = gsap.timeline({
         scrollTrigger: {
@@ -85,9 +97,10 @@ const Hero = () => {
           start: 'top top',
           end: `+=${window.innerHeight * 8}`,
           pin: true,
-          scrub: 0.5,
+          scrub: 0.8,
           onUpdate: (self) => {
-            video.currentTime = self.progress * duration
+            targetTime = self.progress * duration
+            syncVideoTime()
 
             if (progressBarRef.current) {
               progressBarRef.current.style.transform = `scaleX(${self.progress})`
@@ -124,14 +137,17 @@ const Hero = () => {
       })
 
       scrubTl.to({}, { duration: 1 })
+      scrubTrigger = scrubTl.scrollTrigger
     }
 
+    video.addEventListener('seeked', syncVideoTime)
     video.addEventListener('loadedmetadata', initScrub)
     if (video.readyState >= 1) initScrub()
 
     return () => {
+      video.removeEventListener('seeked', syncVideoTime)
       video.removeEventListener('loadedmetadata', initScrub)
-      ScrollTrigger.getAll().forEach((t) => t.kill())
+      scrubTrigger?.kill()
     }
   }, [])
 
