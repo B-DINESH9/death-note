@@ -141,7 +141,7 @@ const Hero = () => {
       <video
         ref={videoRef}
         className="dn-video"
-        src="/video/one.mp4"
+        src={`${import.meta.env.BASE_URL}video/one.mp4`}
         muted
         playsInline
         preload="auto"

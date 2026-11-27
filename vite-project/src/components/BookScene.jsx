@@ -159,7 +159,7 @@ function BookModel({ progressRef }) {
   const lastP      = useRef(0)
 
   let gltfResult
-  try { gltfResult = useGLTF('/models/deathnote.glb') }
+  try { gltfResult = useGLTF(`${import.meta.env.BASE_URL}models/deathnote.glb`) }
   catch (e) { console.error('[Book] load failed:', e) }
 
   const { scene } = gltfResult || {}
@@ -280,4 +280,4 @@ export default function BookScene() {
   )
 }
 
-useGLTF.preload('/models/deathnote.glb')
+useGLTF.preload(`${import.meta.env.BASE_URL}models/deathnote.glb`)
